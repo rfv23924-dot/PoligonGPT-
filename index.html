@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PoligonGPT</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #121212;
+            color: #e0e0e0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .chat-container {
+            background-color: #1e1e1e;
+            width: 90%;
+            max-width: 600px;
+            height: 80vh;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .chat-header {
+            background: linear-gradient(to right, #6a11cb 0%, #2575fc 100%);
+            padding: 20px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+        }
+        .chat-box {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 15px;
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+        .user-msg {
+            align-self: flex-end;
+            background-color: #2575fc;
+            color: white;
+            border-bottom-right-radius: 2px;
+        }
+        .ai-msg {
+            align-self: flex-start;
+            background-color: #2d2d2d;
+            color: #e0e0e0;
+            border-bottom-left-radius: 2px;
+            border: 1px solid #3d3d3d;
+        }
+        .input-area {
+            display: flex;
+            padding: 15px;
+            background-color: #1a1a1a;
+            border-top: 1px solid #333;
+        }
+        #userInput {
+            flex-grow: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 25px;
+            background-color: #2d2d2d;
+            color: white;
+            font-size: 16px;
+            outline: none;
+        }
+        #userInput::placeholder {
+            color: #888;
+        }
+        #sendBtn {
+            background: linear-gradient(to right, #6a11cb 0%, #2575fc 100%);
+            border: none;
+            color: white;
+            padding: 12px 20px;
+            margin-left: 10px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+        #sendBtn:hover {
+            transform: scale(1.05);
+        }
+        #sendBtn:disabled {
+            background: #555;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .loading {
+            font-size: 14px;
+            color: #888;
+            font-style: italic;
+            align-self: flex-start;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="chat-container">
+        <div class="chat-header">PoligonGPT</div>
+        
+        <div class="chat-box" id="chatBox">
+            <div class="message ai-msg">Merhaba! Ben PoligonGPT. Sana nasıl yardımcı olabilirim?</div>
+        </div>
+        
+        <div class="loading" id="loadingIndicator">PoligonGPT yazıyor...</div>
+
+        <div class="input-area">
+            <input type="text" id="userInput" placeholder="Bir şeyler sor..." autocomplete="off">
+            <button id="sendBtn">Gönder</button>
+        </div>
+    </div>
+
+    <script>
+        // ---------------------------------------------------------
+        // DİKKAT: AŞAĞIDAKİ TIRNAK İÇİNE GERÇEK API ANAHTARINI YAPIŞTIRMALISIN
+        // Örnek: const API_KEY = "AIzaSyB-abcdefghijklmnopqrstuvwxyz123456";
+        // ---------------------------------------------------------
+        const API_KEY = "BURAYA_API_ANAHTARINIZ_GELECEK"; 
+
+        const chatBox = document.getElementById('chatBox');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+
+        userInput.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        sendBtn.addEventListener('click', sendMessage);
+
+        async function sendMessage() {
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            appendMessage(text, 'user-msg');
+            userInput.value = '';
+            
+            loadingIndicator.style.display = 'block';
+            sendBtn.disabled = true;
+            userInput.disabled = true;
+
+            const aiResponse = await fetchAIResponse(text);
+            
+            loadingIndicator.style.display = 'none';
+            sendBtn.disabled = false;
+            userInput.disabled = false;
+            userInput.focus();
+
+            appendMessage(aiResponse, 'ai-msg');
+        }
+
+        function appendMessage(text, className) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${className}`;
+            
+            let formattedText = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            formattedText = formattedText.replace(/\n/g, '<br>');
+            
+            msgDiv.innerHTML = formattedText;
+            chatBox.appendChild(msgDiv);
+            
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        async function fetchAIResponse(prompt) {
+            if(API_KEY === "AQ.Ab8RN6LLw8aCa9Tcs6LEaI-8rfNJaiDzJmKprDttLGgOFeAD_g" || API_KEY === "") {
+                return "Hata: Geçerli bir API anahtarı girmediniz. Lütfen kodun içindeki API_KEY kısmını güncelleyin.";
+            }
+
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`;
+            
+            try {
+                const response = await fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }]
+                    })
+                });
+                
+                const data = await response.json();
+                
+                // Eğer Google'dan bir hata dönerse (Örn: Geçersiz key) bunu ekrana yazdır
+                if (data.error) {
+                    return `API Hatası: ${data.error.message}`;
+                }
+                
+                return data.candidates[0].content.parts[0].text;
+            } catch (error) {
+                console.error("Bağlantı Hatası:", error);
+                return "İnternete bağlanırken veya bilgi alırken bir sorun oluştu.";
+            }
+        }
+    </script>
+</body>
+</html>
